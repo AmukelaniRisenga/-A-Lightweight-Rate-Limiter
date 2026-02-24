@@ -1,0 +1,40 @@
+/**
+ * Simple in‑memory Rate Limiter
+ * Author: Amukelani Risenga
+ * Description: A lightweight utility to limit how many actions
+ * a user can perform in a given time window.
+ */
+
+class RateLimiter {
+  constructor(limit, windowMs) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.users = new Map();
+  }
+
+  isAllowed(userId) {
+    const currentTime = Date.now();
+    const windowStart = currentTime - this.windowMs;
+
+    if (!this.users.has(userId)) {
+      this.users.set(userId, []);
+    }
+
+    const timestamps = this.users.get(userId)
+      .filter(ts => ts > windowStart);
+
+    timestamps.push(currentTime);
+    this.users.set(userId, timestamps);
+
+    return timestamps.length <= this.limit;
+  }
+}
+
+// Example usage
+const limiter = new RateLimiter(5, 10000); // 5 actions every 10 seconds
+const user = "user123";
+
+setInterval(() => {
+  const allowed = limiter.isAllowed(user);
+  console.log(allowed ? "Allowed" : "Rate limit exceeded");
+}, 1000);
